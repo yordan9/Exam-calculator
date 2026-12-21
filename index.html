@@ -9,6 +9,7 @@
     <script src="app.js" defer></script>
   </head>
   <body>
+    <canvas id="body-webgl" class="body-webgl" aria-hidden="true"></canvas>
     <main class="dashboard" aria-label="LeadPredictor campaign calculator">
       <aside class="sidebar">
         <a class="brand" href="#" aria-label="LeadPredictor home">
@@ -20,6 +21,7 @@
         </a>
 
         <form class="settings-card" id="settings-form">
+          <canvas id="settings-webgl" class="settings-webgl" aria-hidden="true"></canvas>
           <div class="field-group">
             <label for="language" data-i18n="language">Language</label>
             <select id="language" name="language">
@@ -77,6 +79,12 @@
       <div class="workspace">
         <section class="chart-card panel" aria-label="Campaign funnel chart">
           <figure class="chart-figure">
+            <canvas id="chart-webgl" class="chart-webgl" aria-hidden="true"></canvas>
+            <div class="chart-legend" aria-label="Chart legend">
+              <span><i class="legend-prospects"></i><b data-i18n="prospects">Prospects</b></span>
+              <span><i class="legend-leads"></i><b data-i18n="leads">Leads</b></span>
+              <span><i class="legend-customers"></i><b data-i18n="customers">Customers</b></span>
+            </div>
             <svg id="campaign-chart" class="campaign-chart" viewBox="0 0 382 278" role="img" aria-labelledby="chart-title chart-description">
               <title id="chart-title">Campaign funnel by month</title>
               <desc id="chart-description">Monthly projections for prospects, leads, and customers.</desc>

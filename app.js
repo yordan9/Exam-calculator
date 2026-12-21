@@ -242,6 +242,403 @@ const prospectRateInput = document.querySelector("#prospect-rate");
 const formError = document.querySelector("#form-error");
 const chart = document.querySelector("#campaign-chart");
 const svgNamespace = "http://www.w3.org/2000/svg";
+const webglCanvas = document.querySelector("#chart-webgl");
+let chartWebGL = null;
+
+function createChartWebGL(canvas) {
+  const gl = canvas.getContext("webgl", {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: true
+  });
+  if (!gl) return null;
+
+  const vertexSource = `
+    attribute vec2 a_position;
+    attribute vec2 a_uv;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = a_uv;
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  `;
+  const fragmentSource = `
+    precision mediump float;
+    uniform vec4 u_color;
+    varying vec2 v_uv;
+    void main() {
+      vec2 p = v_uv - vec2(0.5);
+      float radius = 0.5;
+      float corner = length(p);
+      float edge = 1.0 - smoothstep(0.68, 0.72, abs(p.y));
+      float shine = 1.0 - smoothstep(0.0, 0.24, abs(v_uv.y - 0.18));
+      vec3 light = u_color.rgb + vec3(0.10, 0.12, 0.15) * shine;
+      gl_FragColor = vec4(mix(u_color.rgb, light, 0.42), u_color.a * edge);
+    }
+  `;
+
+  function createShader(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    return shader;
+  }
+
+  const program = gl.createProgram();
+  gl.attachShader(program, createShader(gl.VERTEX_SHADER, vertexSource));
+  gl.attachShader(program, createShader(gl.FRAGMENT_SHADER, fragmentSource));
+  gl.linkProgram(program);
+  gl.useProgram(program);
+
+  return {
+    gl,
+    position: gl.getAttribLocation(program, "a_position"),
+    uv: gl.getAttribLocation(program, "a_uv"),
+    color: gl.getUniformLocation(program, "u_color"),
+    buffer: gl.createBuffer(),
+    uvBuffer: gl.createBuffer()
+  };
+}
+
+chartWebGL = createChartWebGL(webglCanvas);
+
+const settingsCanvas = document.querySelector("#settings-webgl");
+let settingsAnimationFrame = 0;
+
+function createSettingsWebGL(canvas) {
+  const gl = canvas.getContext("webgl", {
+    alpha: true,
+    antialias: false,
+    premultipliedAlpha: true
+  });
+  if (!gl) return null;
+
+  const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+  gl.shaderSource(vertexShader, `
+    attribute vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  `);
+  gl.compileShader(vertexShader);
+
+  const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(fragmentShader, `
+    precision mediump float;
+    uniform vec2 u_resolution;
+    uniform vec2 u_pointer;
+    uniform float u_time;
+
+    float glow(vec2 uv, vec2 center, float radius) {
+      float d = distance(uv, center);
+      return smoothstep(radius, 0.0, d);
+    }
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+      vec2 drift = vec2(
+        sin(u_time * 0.22) * 0.10,
+        cos(u_time * 0.18) * 0.08
+      );
+
+      float aurora = glow(uv, vec2(0.18, 0.82) + drift, 0.52);
+      float pointerGlow = glow(uv, u_pointer, 0.42);
+      float beam = exp(-18.0 * abs(uv.y - (0.68 + 0.12 * sin(uv.x * 5.0 + u_time * 0.35))));
+      vec3 base = vec3(0.055, 0.085, 0.125);
+      vec3 silver = vec3(0.42, 0.51, 0.62);
+      vec3 color = base + silver * aurora * 0.28;
+      color += silver * pointerGlow * 0.14;
+      color += vec3(0.28, 0.34, 0.42) * beam * 0.07;
+
+      float vignette = smoothstep(0.9, 0.18, distance(uv, vec2(0.5)));
+      color *= 0.76 + vignette * 0.24;
+      gl_FragColor = vec4(color, 0.92);
+    }
+  `);
+  gl.compileShader(fragmentShader);
+
+  const program = gl.createProgram();
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  gl.useProgram(program);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1, 1, -1, -1, 1,
+    -1, 1, 1, -1, 1, 1
+  ]), gl.STATIC_DRAW);
+
+  const position = gl.getAttribLocation(program, "a_position");
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+  return {
+    gl,
+    program,
+    resolution: gl.getUniformLocation(program, "u_resolution"),
+    pointer: gl.getUniformLocation(program, "u_pointer"),
+    time: gl.getUniformLocation(program, "u_time")
+  };
+}
+
+const settingsWebGL = createSettingsWebGL(settingsCanvas);
+const bodyCanvas = document.querySelector("#body-webgl");
+let bodyWebGL = null;
+
+function createBodyWebGL(canvas) {
+  const gl = canvas?.getContext("webgl", {
+    alpha: true,
+    antialias: false,
+    premultipliedAlpha: true
+  });
+  if (!gl) return null;
+
+  const vertex = gl.createShader(gl.VERTEX_SHADER);
+  gl.shaderSource(vertex, `
+    attribute vec2 a_position;
+    void main() { gl_Position = vec4(a_position, 0.0, 1.0); }
+  `);
+  gl.compileShader(vertex);
+
+  const fragment = gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(fragment, `
+    precision mediump float;
+    uniform vec2 u_resolution;
+    uniform float u_time;
+
+    float halo(vec2 uv, vec2 center, float radius) {
+      return smoothstep(radius, 0.0, distance(uv, center));
+    }
+
+    void main() {
+      vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+      float left = halo(uv, vec2(0.16 + 0.03 * sin(u_time * 0.12), 0.64), 0.38);
+      float right = halo(uv, vec2(0.86 + 0.025 * cos(u_time * 0.10), 0.22), 0.42);
+      float line = exp(-160.0 * abs(uv.y - (0.52 + 0.035 * sin(uv.x * 8.0 + u_time * 0.18))));
+      vec3 color = vec3(0.035, 0.055, 0.085);
+      color += vec3(0.18, 0.23, 0.31) * left * 0.36;
+      color += vec3(0.13, 0.18, 0.26) * right * 0.30;
+      color += vec3(0.22, 0.27, 0.34) * line * 0.05;
+      gl_FragColor = vec4(color, 0.58);
+    }
+  `);
+  gl.compileShader(fragment);
+
+  const program = gl.createProgram();
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.linkProgram(program);
+  gl.useProgram(program);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1, 1, -1, -1, 1,
+    -1, 1, 1, -1, 1, 1
+  ]), gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, "a_position");
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+  return {
+    gl,
+    resolution: gl.getUniformLocation(program, "u_resolution"),
+    time: gl.getUniformLocation(program, "u_time")
+  };
+}
+
+bodyWebGL = createBodyWebGL(bodyCanvas);
+
+function renderBodyWebGL(now = 0) {
+  if (!bodyWebGL || !bodyCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(window.innerWidth * dpr);
+  const height = Math.round(window.innerHeight * dpr);
+  if (bodyCanvas.width !== width || bodyCanvas.height !== height) {
+    bodyCanvas.width = width;
+    bodyCanvas.height = height;
+  }
+  const { gl, resolution, time } = bodyWebGL;
+  gl.viewport(0, 0, width, height);
+  gl.uniform2f(resolution, width, height);
+  gl.uniform1f(time, now / 1000);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    requestAnimationFrame(renderBodyWebGL);
+  }
+}
+
+if (bodyWebGL) {
+  renderBodyWebGL();
+}
+
+const settingsPointer = { x: 0.5, y: 0.5 };
+
+if (form) {
+  form.addEventListener("pointermove", (event) => {
+    const rect = form.getBoundingClientRect();
+    settingsPointer.x = (event.clientX - rect.left) / rect.width;
+    settingsPointer.y = 1 - (event.clientY - rect.top) / rect.height;
+  });
+  form.addEventListener("pointerleave", () => {
+    settingsPointer.x = 0.5;
+    settingsPointer.y = 0.5;
+  });
+}
+
+function resizeWebGLCanvas(viewWidth) {
+  if (!chartWebGL) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const height = 278;
+  webglCanvas.width = Math.round(viewWidth * dpr);
+  webglCanvas.height = Math.round(height * dpr);
+  chartWebGL.gl.viewport(0, 0, webglCanvas.width, webglCanvas.height);
+  webglCanvas.dataset.dpr = String(dpr);
+}
+
+function drawWebGLBar(rect, color, progress = 1) {
+  if (!chartWebGL) return;
+  const { gl, position, uv, color: colorLocation, buffer, uvBuffer } = chartWebGL;
+  const dpr = Number(webglCanvas.dataset.dpr || 1);
+  const cssWidth = webglCanvas.width / dpr;
+  const cssHeight = webglCanvas.height / dpr;
+  const x = rect.x;
+  const y = rect.y;
+  const width = rect.width * progress;
+  const height = rect.height;
+  const x1 = (x / cssWidth) * 2 - 1;
+  const x2 = ((x + width) / cssWidth) * 2 - 1;
+  const y1 = 1 - (y / cssHeight) * 2;
+  const y2 = 1 - ((y + height) / cssHeight) * 2;
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    x1, y1, x2, y1, x1, y2,
+    x2, y1, x2, y2, x1, y2
+  ]), gl.STREAM_DRAW);
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    0, 0, 1, 0, 0, 1,
+    1, 0, 1, 1, 0, 1
+  ]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(uv);
+  gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform4fv(colorLocation, color);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+function drawWebGLBarWithGlow(rect, color, progress = 1) {
+  drawWebGLBar({
+    x: rect.x - 2,
+    y: rect.y - 2,
+    width: rect.width + 4,
+    height: rect.height + 4
+  }, [color[0], color[1], color[2], 0.14], progress);
+  drawWebGLBar(rect, color, progress);
+}
+
+function renderWebGLBars(viewWidth, rows, rowHeight, barHeight, left, plotWidth, top, prospects, leads, customers, maxValue) {
+  if (!chartWebGL) return;
+  const { gl } = chartWebGL;
+  resizeWebGLCanvas(viewWidth);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  const animateProgress = 1;
+  for (let row = 0; row < rows; row += 1) {
+    const fraction = (row + 1) / rows;
+    const y = top + row * rowHeight + (rowHeight - barHeight) / 2;
+    const rowProspects = Math.ceil(prospects * fraction);
+    const rowLeads = Math.ceil(leads * fraction);
+    const rowCustomers = Math.ceil(customers * fraction);
+
+    drawWebGLBarWithGlow({
+      x: left,
+      y,
+      width: (plotWidth * rowProspects) / maxValue,
+      height: barHeight
+    }, [0.41, 0.46, 0.53, 0.96], animateProgress);
+    drawWebGLBarWithGlow({
+      x: left,
+      y,
+      width: (plotWidth * rowLeads) / maxValue,
+      height: barHeight
+    }, [0.57, 0.62, 0.68, 0.97], animateProgress);
+    drawWebGLBarWithGlow({
+      x: left,
+      y,
+      width: (plotWidth * rowCustomers) / maxValue,
+      height: barHeight
+    }, [0.76, 0.79, 0.83, 0.98], animateProgress);
+  }
+}
+
+let chartAnimationFrame = 0;
+
+function animateWebGLBars(viewWidth, rows, rowHeight, barHeight, left, plotWidth, top, prospects, leads, customers, maxValue) {
+  if (!chartWebGL) {
+    chart.classList.add("webgl-fallback");
+    return;
+  }
+
+  chart.classList.remove("webgl-fallback");
+  cancelAnimationFrame(chartAnimationFrame);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) {
+    renderWebGLBars(viewWidth, rows, rowHeight, barHeight, left, plotWidth, top, prospects, leads, customers, maxValue);
+    return;
+  }
+
+  const startedAt = performance.now();
+  const duration = 520;
+  function frame(now) {
+    const elapsed = Math.min(1, (now - startedAt) / duration);
+    const eased = 1 - Math.pow(1 - elapsed, 3);
+    const { gl } = chartWebGL;
+    resizeWebGLCanvas(viewWidth);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    for (let row = 0; row < rows; row += 1) {
+      const fraction = (row + 1) / rows;
+      const y = top + row * rowHeight + (rowHeight - barHeight) / 2;
+      const rowProspects = Math.ceil(prospects * fraction);
+      const rowLeads = Math.ceil(leads * fraction);
+      const rowCustomers = Math.ceil(customers * fraction);
+
+      drawWebGLBarWithGlow({
+        x: left,
+        y,
+        width: (plotWidth * rowProspects) / maxValue,
+        height: barHeight
+      }, [0.41, 0.46, 0.53, 0.96], eased);
+      drawWebGLBarWithGlow({
+        x: left,
+        y,
+        width: (plotWidth * rowLeads) / maxValue,
+        height: barHeight
+      }, [0.57, 0.62, 0.68, 0.97], eased);
+      drawWebGLBarWithGlow({
+        x: left,
+        y,
+        width: (plotWidth * rowCustomers) / maxValue,
+        height: barHeight
+      }, [0.76, 0.79, 0.83, 0.98], eased);
+    }
+
+    if (elapsed < 1) chartAnimationFrame = requestAnimationFrame(frame);
+  }
+  chartAnimationFrame = requestAnimationFrame(frame);
+}
 
 function translatePage() {
   const language = translations[languageInput.value];
@@ -299,6 +696,19 @@ function renderChart(prospects, leads, customers, months, language) {
   title.textContent = language.chartTitle;
   const description = addSvgElement("desc", { id: "chart-description" });
   description.textContent = language.chartDescription;
+  const defs = addSvgElement("defs", {});
+  const prospectsGradient = addSvgElement("linearGradient", { id: "prospects-gradient", x1: "0", y1: "0", x2: "1", y2: "0" }, defs);
+  addSvgElement("stop", { offset: "0%", "stop-color": "#4f5c6e" }, prospectsGradient);
+  addSvgElement("stop", { offset: "55%", "stop-color": "#7f8a99" }, prospectsGradient);
+  addSvgElement("stop", { offset: "100%", "stop-color": "#657287" }, prospectsGradient);
+  const leadsGradient = addSvgElement("linearGradient", { id: "leads-gradient", x1: "0", y1: "0", x2: "1", y2: "0" }, defs);
+  addSvgElement("stop", { offset: "0%", "stop-color": "#748195" }, leadsGradient);
+  addSvgElement("stop", { offset: "55%", "stop-color": "#a6b1bf" }, leadsGradient);
+  addSvgElement("stop", { offset: "100%", "stop-color": "#8d99a8" }, leadsGradient);
+  const customersGradient = addSvgElement("linearGradient", { id: "customers-gradient", x1: "0", y1: "0", x2: "1", y2: "0" }, defs);
+  addSvgElement("stop", { offset: "0%", "stop-color": "#aeb8c5" }, customersGradient);
+  addSvgElement("stop", { offset: "55%", "stop-color": "#d8dee6" }, customersGradient);
+  addSvgElement("stop", { offset: "100%", "stop-color": "#c1cad6" }, customersGradient);
 
   const left = 20;
   const top = 12;
@@ -348,6 +758,7 @@ function renderChart(prospects, leads, customers, months, language) {
       y,
       width: (plotWidth * rowProspects) / maxValue,
       height: barHeight,
+      rx: 5,
       class: "bar-prospects"
     }, group);
     addSvgElement("rect", {
@@ -355,6 +766,7 @@ function renderChart(prospects, leads, customers, months, language) {
       y,
       width: (plotWidth * rowLeads) / maxValue,
       height: barHeight,
+      rx: 5,
       class: "bar-leads"
     }, group);
     addSvgElement("rect", {
@@ -362,6 +774,7 @@ function renderChart(prospects, leads, customers, months, language) {
       y,
       width: (plotWidth * rowCustomers) / maxValue,
       height: barHeight,
+      rx: 5,
       class: "bar-customers"
     }, group);
 
@@ -373,6 +786,8 @@ function renderChart(prospects, leads, customers, months, language) {
     });
     monthLabel.textContent = String(row + 1);
   }
+
+  animateWebGLBars(viewWidth, rows, rowHeight, barHeight, left, plotWidth, top, prospects, leads, customers, maxValue);
 
   const monthTitle = addSvgElement("text", {
     x: -5,
@@ -453,4 +868,32 @@ leadRateInput.addEventListener("input", updateCalculator);
 prospectRateInput.addEventListener("input", updateCalculator);
 languageInput.value = getDefaultLanguage();
 translatePage();
+function renderSettingsWebGL(now = 0) {
+  if (!settingsWebGL || !settingsCanvas) return;
+  const rect = form.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.round(rect.width * dpr));
+  const height = Math.max(1, Math.round(rect.height * dpr));
+  if (settingsCanvas.width !== width || settingsCanvas.height !== height) {
+    settingsCanvas.width = width;
+    settingsCanvas.height = height;
+  }
+
+  const { gl, resolution, pointer, time } = settingsWebGL;
+  gl.viewport(0, 0, width, height);
+  gl.uniform2f(resolution, width, height);
+  gl.uniform2f(pointer, settingsPointer.x, settingsPointer.y);
+  gl.uniform1f(time, now / 1000);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    settingsAnimationFrame = requestAnimationFrame(renderSettingsWebGL);
+  }
+}
+
+if (!settingsWebGL) {
+  settingsCanvas?.classList.add("is-unavailable");
+} else {
+  renderSettingsWebGL();
+}
 new ResizeObserver(updateCalculator).observe(chart);

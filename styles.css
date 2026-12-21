@@ -1,6 +1,7 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  --ui-font: "Trebuchet MS", "Avenir Next", "Segoe UI", sans-serif;
+  font-family: var(--ui-font);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -24,8 +25,75 @@ body {
   min-height: 100vh;
   margin: 0;
   padding: 28px 16px 13px;
-  background: var(--page);
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgb(88 112 145 / 16%), transparent 22rem),
+    radial-gradient(circle at 88% 82%, rgb(92 116 145 / 11%), transparent 24rem),
+    linear-gradient(145deg, #0d1624 0%, #111d2d 48%, #0a1320 100%);
   color: var(--bright);
+}
+
+.dashboard,
+.dashboard * {
+  font-family: var(--ui-font);
+}
+
+.dashboard :is(
+  button,
+  input,
+  select,
+  option,
+  output,
+  label,
+  h1,
+  h2,
+  h3,
+  p,
+  span,
+  b,
+  text
+) {
+  font-family: var(--ui-font);
+  font-kerning: normal;
+  font-synthesis: weight;
+  letter-spacing: 0;
+  text-rendering: geometricPrecision;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(30px);
+}
+
+body::before {
+  top: -18rem;
+  left: -12rem;
+  width: 38rem;
+  height: 38rem;
+  background: radial-gradient(circle, rgb(129 154 187 / 14%), transparent 65%);
+}
+
+body::after {
+  right: -14rem;
+  bottom: -20rem;
+  width: 42rem;
+  height: 42rem;
+  background: radial-gradient(circle, rgb(91 117 150 / 12%), transparent 68%);
+}
+
+.body-webgl {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.72;
 }
 
 button,
@@ -77,18 +145,57 @@ select {
 }
 
 .settings-card {
+  position: relative;
   display: grid;
   grid-template-rows: repeat(6, 50px);
   gap: 19px;
   min-height: 438px;
   margin: 4px 0 0;
   padding: 20px 17px 18px;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgb(130 151 174 / 24%);
+  background:
+    radial-gradient(circle at 20% 12%, rgb(141 163 188 / 12%), transparent 28%),
+    linear-gradient(155deg, rgb(31 44 61 / 96%), rgb(22 32 47 / 98%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 5%),
+    0 18px 38px rgb(5 11 20 / 18%);
+}
+
+.settings-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 3%) 1px, transparent 1px),
+    linear-gradient(315deg, rgb(255 255 255 / 2%) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(to bottom, #000, transparent 92%);
+  pointer-events: none;
+}
+
+.settings-webgl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.settings-webgl.is-unavailable {
+  display: none;
 }
 
 .field-group {
   display: grid;
   gap: 7px;
   min-width: 0;
+  position: relative;
+  z-index: 1;
 }
 
 .field-group label,
@@ -99,16 +206,84 @@ select {
   line-height: 13px;
 }
 
+.settings-card .field-group label {
+  position: relative;
+  width: fit-content;
+  min-height: 13px;
+  padding-left: 11px;
+  font-family: var(--ui-font);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.095em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #edf3f9 0%, #aebbd0 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 1px 10px rgb(202 215 230 / 10%);
+}
+
+html[lang|="bg"] .settings-card label[for="order-value"] {
+  width: auto;
+  font-size: 0.68rem;
+  letter-spacing: -0.025em;
+  line-height: 13px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.settings-card .field-group label::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgb(211 221 232 / 75%);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #dce5ef, #71819a);
+  box-shadow: 0 0 8px rgb(184 202 222 / 32%);
+  transform: translateY(-55%) rotate(45deg);
+}
+
 .field-group select,
 .field-group input {
   width: 100%;
   height: 30px;
-  border: 1px solid #3b4859;
+  border: 1px solid rgb(112 130 151 / 65%);
   border-radius: 7px;
   outline: 0;
-  background-color: #293648;
+  background: linear-gradient(145deg, rgb(43 56 73 / 94%), rgb(36 48 64 / 94%));
   color: #dce2ec;
   font-size: 11px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 4%),
+    0 5px 14px rgb(5 10 18 / 10%);
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.settings-card select,
+.settings-card input {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.025em;
+}
+
+.settings-card select option {
+  background: #263448;
+  color: #e8eef6;
+  font-family: var(--ui-font);
+}
+
+.field-group select:hover,
+.field-group input:hover {
+  border-color: rgb(178 192 209 / 72%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 7%),
+    0 8px 18px rgb(5 10 18 / 18%);
+  transform: translateY(-1px);
 }
 
 .field-group select {
@@ -189,12 +364,98 @@ select {
 }
 
 .chart-figure {
+  position: relative;
   min-width: 0;
   margin: 0;
   transform: translateY(-7px);
+  isolation: isolate;
+  border: 1px solid rgb(112 130 151 / 14%);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 82% 18%, rgb(134 159 188 / 10%), transparent 24%),
+    linear-gradient(145deg, rgb(35 48 66 / 72%), rgb(22 33 48 / 92%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 3%),
+    0 18px 38px rgb(5 11 20 / 18%);
+  overflow: hidden;
+}
+
+.chart-figure::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 2%) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(to right, transparent 2%, #000 22%, #000 100%);
+  pointer-events: none;
+}
+
+.chart-legend {
+  position: absolute;
+  top: 11px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 999px;
+  background: rgb(17 26 41 / 72%);
+  box-shadow: 0 8px 22px rgb(4 9 16 / 18%);
+  backdrop-filter: blur(8px);
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #cad3df;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.chart-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.chart-legend b {
+  font-weight: 650;
+}
+
+.legend-prospects {
+  color: #7f8a99;
+  background: #7f8a99;
+}
+
+.legend-leads {
+  color: #a6b1bf;
+  background: #a6b1bf;
+}
+
+.legend-customers {
+  color: #d3dae3;
+  background: #d3dae3;
+}
+
+.chart-webgl {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 278px;
+  pointer-events: none;
 }
 
 .campaign-chart {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 278px;
@@ -203,9 +464,10 @@ select {
 }
 
 .chart-grid {
-  stroke: #344153;
+  stroke: #405064;
   stroke-width: 1;
-  opacity: 0.72;
+  opacity: 0.48;
+  stroke-dasharray: 2 5;
 }
 
 .chart-axis-label {
@@ -225,19 +487,27 @@ select {
 }
 
 .bar-prospects {
-  fill: #697586;
+  fill: url("#prospects-gradient");
 }
 
 .bar-leads {
-  fill: #929eae;
+  fill: url("#leads-gradient");
 }
 
 .bar-customers {
-  fill: #c1cad6;
+  fill: url("#customers-gradient");
 }
 
 .chart-bar {
   cursor: default;
+}
+
+.chart-bar rect {
+  opacity: 0;
+}
+
+.campaign-chart.webgl-fallback .chart-bar rect {
+  opacity: 1;
 }
 
 .chart-bar:focus-visible {
@@ -258,7 +528,19 @@ select {
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 8px;
   color: #182332;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    0 10px 24px rgb(5 10 18 / 12%);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  border-color: rgb(255 255 255 / 25%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 34%),
+    0 14px 28px rgb(5 10 18 / 22%);
+  filter: saturate(1.08);
 }
 
 .prospects-card {
@@ -298,6 +580,7 @@ select {
 }
 
 .summary-heading h2 {
+  font-family: var(--ui-font);
   overflow: hidden;
   margin: 0;
   font-size: 13px;
@@ -307,6 +590,7 @@ select {
 }
 
 .summary-percent {
+  font-family: var(--ui-font);
   margin-left: auto;
   color: #f2f4f7;
   font-size: 11px;
@@ -315,6 +599,7 @@ select {
 }
 
 .summary-value {
+  font-family: var(--ui-font);
   margin: 6px 0 7px;
   color: #fff;
   font-size: 25px;
@@ -336,8 +621,9 @@ select {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: #f7f8fa;
-  transition: width 180ms ease;
+  background: linear-gradient(90deg, #f7f8fa, #cbd4df);
+  box-shadow: 0 0 10px rgb(238 243 249 / 45%);
+  transition: width 360ms cubic-bezier(.2,.75,.25,1);
 }
 
 .rates-card {
@@ -345,6 +631,19 @@ select {
   align-content: center;
   gap: 17px;
   padding: 14px 22px 10px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.rates-card::before {
+  content: "";
+  position: absolute;
+  inset: -100% 30% -100% -20%;
+  z-index: -1;
+  background: radial-gradient(circle, rgb(193 204 218 / 10%), transparent 58%);
+  transform: rotate(-12deg);
+  pointer-events: none;
 }
 
 .rate-control {
@@ -381,7 +680,10 @@ select {
 .rate-control input[type="range"]::-webkit-slider-runnable-track {
   height: var(--slider-track-size);
   border-radius: 999px;
-  background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+  background:
+    linear-gradient(to right, transparent 0 2px, rgb(255 255 255 / 12%) 2px 3px) 0 / 16px 100%,
+    linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+  box-shadow: inset 0 1px 2px rgb(5 10 18 / 24%);
 }
 
 .rate-control input[type="range"]::-webkit-slider-thumb {
@@ -391,8 +693,21 @@ select {
   appearance: none;
   border: 3px solid #f7f8fb;
   border-radius: 50%;
-  background: #aab4c2;
-  box-shadow: 0 0 0 1px #8a96a5;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 13%, #d1d8e2 38%, #8d9bab 100%);
+  box-shadow:
+    0 0 0 1px #8a96a5,
+    0 5px 12px rgb(5 10 18 / 38%),
+    0 0 14px rgb(205 215 228 / 28%);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.rate-control input[type="range"]:hover::-webkit-slider-thumb,
+.rate-control input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 2px rgb(232 237 244 / 45%),
+    0 7px 16px rgb(5 10 18 / 45%),
+    0 0 18px rgb(224 231 240 / 48%);
 }
 
 .rate-control input[type="range"]::-moz-range-track {
