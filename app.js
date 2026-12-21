@@ -710,9 +710,9 @@ function renderChart(prospects, leads, customers, months, language) {
   addSvgElement("stop", { offset: "55%", "stop-color": "#d8dee6" }, customersGradient);
   addSvgElement("stop", { offset: "100%", "stop-color": "#c1cad6" }, customersGradient);
 
-  const left = 20;
+  const left = 42;
   const top = 12;
-  const plotWidth = viewWidth - 32;
+  const plotWidth = viewWidth - left - 12;
   const plotHeight = 250;
   const maxValue = Math.max(10, Math.ceil(prospects / 25) * 25);
   const tickStep = maxValue >= 60 ? Math.max(10, Math.round(maxValue / 6 / 10) * 10) : Math.max(1, Math.round(maxValue / 6));
@@ -779,7 +779,7 @@ function renderChart(prospects, leads, customers, months, language) {
     }, group);
 
     const monthLabel = addSvgElement("text", {
-      x: left - 12,
+      x: left - 14,
       y: y + barHeight / 2 + 3,
       "text-anchor": "end",
       class: "chart-month-label"
@@ -790,11 +790,11 @@ function renderChart(prospects, leads, customers, months, language) {
   animateWebGLBars(viewWidth, rows, rowHeight, barHeight, left, plotWidth, top, prospects, leads, customers, maxValue);
 
   const monthTitle = addSvgElement("text", {
-    x: -5,
+    x: 13,
     y: top + plotHeight / 2,
     "text-anchor": "middle",
     class: "chart-axis-title",
-    transform: `rotate(-90 -5 ${top + plotHeight / 2})`
+    transform: `rotate(-90 13 ${top + plotHeight / 2})`
   });
   monthTitle.textContent = language.month;
 }

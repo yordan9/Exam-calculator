@@ -482,8 +482,9 @@ html[lang|="bg"] .settings-card label[for="order-value"] {
 
 .chart-axis-title {
   fill: #d9e0e9;
-  font-size: 9px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  text-rendering: geometricPrecision;
 }
 
 .bar-prospects {
