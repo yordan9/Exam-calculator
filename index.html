@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111a29">
+    <title>LeadPredictor — Campaign calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="dashboard" aria-label="LeadPredictor campaign calculator">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="LeadPredictor home">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M4 5h20a2 2 0 0 1 1.7 3L17 19v5l-6 2v-7L2.3 8A2 2 0 0 1 4 5Z" fill="currentColor"/>
+            <path d="M8 9h12l-5.8 7.3v3.2l-2.5.8v-4Z" fill="#192435"/>
+          </svg>
+          <span>LeadPredictor</span>
+        </a>
+
+        <form class="settings-card" id="settings-form">
+          <div class="field-group">
+            <label for="language" data-i18n="language">Language</label>
+            <select id="language" name="language">
+              <option value="en" selected>🇺🇸 English</option>
+              <option value="bg">🇧🇬 Български</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="currency" data-i18n="currency">Currency</label>
+            <select id="currency" name="currency">
+              <option value="USD" selected>$ US Dollar</option>
+              <option value="EUR">€ Euro</option>
+              <option value="GBP">£ British Pound</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="campaign-start" data-i18n="campaignStart">Campaign Start</label>
+            <input id="campaign-start" name="campaign-start" type="date" lang="en-GB" value="2026-05-08">
+          </div>
+
+          <div class="field-group">
+            <label for="campaign-end" data-i18n="campaignEnd">Campaign End</label>
+            <input id="campaign-end" name="campaign-end" type="date" lang="en-GB" value="2026-11-04">
+          </div>
+
+          <div class="field-group">
+            <label for="revenue" data-i18n="totalRevenue">Total Revenue</label>
+            <div class="money-input">
+              <span class="currency-symbol" aria-hidden="true">$</span>
+              <input id="revenue" name="revenue" type="number" min="0" step="100" value="10000" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="order-value" data-i18n="avgOrderValue">Avg. Order Value</label>
+            <div class="money-input">
+              <span class="currency-symbol" aria-hidden="true">$</span>
+              <input id="order-value" name="order-value" type="number" min="0.01" step="50" value="1000" inputmode="decimal">
+            </div>
+          </div>
+          <p class="form-error" id="form-error" role="status" aria-live="polite"></p>
+        </form>
+      </aside>
+
+      <div class="workspace">
+        <section class="chart-card panel" aria-label="Campaign funnel chart">
+          <figure class="chart-figure">
+            <svg id="campaign-chart" class="campaign-chart" viewBox="0 0 382 278" role="img" aria-labelledby="chart-title chart-description">
+              <title id="chart-title">Campaign funnel by month</title>
+              <desc id="chart-description">Monthly projections for prospects, leads, and customers.</desc>
+            </svg>
+            <figcaption class="visually-hidden" id="chart-caption">Monthly projections for campaign prospects, leads, and customers.</figcaption>
+          </figure>
+
+          <div class="summary-cards" aria-label="Campaign totals">
+            <article class="summary-card prospects-card">
+              <div class="summary-heading">
+                <span class="summary-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v2A1.5 1.5 0 0 1 15.5 8h-11A1.5 1.5 0 0 1 3 6.5Zm0 6A1.5 1.5 0 0 1 4.5 9h11a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M6 5h8v1H6zm0 6h8v1H6z" fill="#98a4b2"/></svg>
+                </span>
+                <h2 data-i18n="prospects">Prospects</h2>
+                <span class="summary-percent" id="prospects-percent">100%</span>
+              </div>
+              <p class="summary-value" id="prospects-value">125</p>
+              <div class="progress-track"><span id="prospects-progress"></span></div>
+            </article>
+
+            <article class="summary-card leads-card">
+              <div class="summary-heading">
+                <span class="summary-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M10 10a3.1 3.1 0 1 0 0-6.2A3.1 3.1 0 0 0 10 10Zm0 1.5c-3.1 0-5.6 1.6-5.6 3.6v1h11.2v-1c0-2-2.5-3.6-5.6-3.6Z"/></svg>
+                </span>
+                <h2 data-i18n="leads">Leads</h2>
+                <span class="summary-percent" id="leads-percent">20%</span>
+              </div>
+              <p class="summary-value" id="leads-value">25</p>
+              <div class="progress-track"><span id="leads-progress"></span></div>
+            </article>
+
+            <article class="summary-card customers-card">
+              <div class="summary-heading">
+                <span class="summary-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M4 2.8h12l-1.3 5.1-2.1 2.1 2.1 2.1 1.3 5.1H4l1.3-5.1 2.1-2.1-2.1-2.1Zm4.1 3.1 1.9 1.4 1.9-1.4-.7 2.2 1.9 1.4h-2.4l-.7 2.3-.7-2.3H6.9l1.9-1.4Z"/></svg>
+                </span>
+                <h2 data-i18n="customers">Customers</h2>
+                <span class="summary-percent" id="customers-percent">8%</span>
+              </div>
+              <p class="summary-value" id="customers-value">10</p>
+              <div class="progress-track"><span id="customers-progress"></span></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="rates-card panel" aria-label="Response rates">
+          <div class="rate-control">
+            <label for="lead-rate" data-i18n="leadResponseRate">Lead Response Rate</label>
+            <input id="lead-rate" type="range" min="1" max="100" step="0.1" value="40" aria-valuetext="40.00%">
+            <output class="rate-value" id="lead-rate-value" for="lead-rate">40.00%</output>
+          </div>
+          <div class="rate-control">
+            <label for="prospect-rate" data-i18n="prospectResponseRate">Prospect Response Rate</label>
+            <input id="prospect-rate" type="range" min="1" max="100" step="0.1" value="20" aria-valuetext="20.00%">
+            <output class="rate-value" id="prospect-rate-value" for="prospect-rate">20.00%</output>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
