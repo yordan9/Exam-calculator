@@ -8,7 +8,11 @@ const translations = {
     responseRates: "Response rates",
     language: "Language",
     currency: "Currency",
-    currencyNames: { USD: "US Dollar", EUR: "Euro", GBP: "British Pound" },
+    currencyNames: {
+      USD: "US Dollar", EUR: "Euro", GBP: "British Pound",
+      CHF: "Swiss Franc", NOK: "Norwegian Krone", SEK: "Swedish Krona",
+      DKK: "Danish Krone", PLN: "Polish Zloty"
+    },
     campaignStart: "Campaign Start",
     campaignEnd: "Campaign End",
     totalRevenue: "Total Revenue",
@@ -33,7 +37,11 @@ const translations = {
     responseRates: "Rücklaufquoten",
     language: "Sprache",
     currency: "Währung",
-    currencyNames: { USD: "US-Dollar", EUR: "Euro", GBP: "Britisches Pfund" },
+    currencyNames: {
+      USD: "US-Dollar", EUR: "Euro", GBP: "Britisches Pfund",
+      CHF: "Schweizer Franken", NOK: "Norwegische Krone", SEK: "Schwedische Krone",
+      DKK: "Dänische Krone", PLN: "Polnischer Złoty"
+    },
     campaignStart: "Kampagnenstart",
     campaignEnd: "Kampagnenende",
     totalRevenue: "Gesamtumsatz",
@@ -58,7 +66,11 @@ const translations = {
     responseRates: "Taux de réponse",
     language: "Langue",
     currency: "Devise",
-    currencyNames: { USD: "Dollar américain", EUR: "Euro", GBP: "Livre sterling" },
+    currencyNames: {
+      USD: "Dollar américain", EUR: "Euro", GBP: "Livre sterling",
+      CHF: "Franc suisse", NOK: "Couronne norvégienne", SEK: "Couronne suédoise",
+      DKK: "Couronne danoise", PLN: "Zloty polonais"
+    },
     campaignStart: "Début de campagne",
     campaignEnd: "Fin de campagne",
     totalRevenue: "Chiffre d’affaires total",
@@ -83,7 +95,11 @@ const translations = {
     responseRates: "Tasas de respuesta",
     language: "Idioma",
     currency: "Moneda",
-    currencyNames: { USD: "Dólar estadounidense", EUR: "Euro", GBP: "Libra esterlina" },
+    currencyNames: {
+      USD: "Dólar estadounidense", EUR: "Euro", GBP: "Libra esterlina",
+      CHF: "Franco suizo", NOK: "Corona noruega", SEK: "Corona sueca",
+      DKK: "Corona danesa", PLN: "Esloti polaco"
+    },
     campaignStart: "Inicio de campaña",
     campaignEnd: "Fin de campaña",
     totalRevenue: "Ingresos totales",
@@ -108,7 +124,11 @@ const translations = {
     responseRates: "Проценти на отговор",
     language: "Език",
     currency: "Валута",
-    currencyNames: { USD: "Щатски долар", EUR: "Евро", GBP: "Британска лира" },
+    currencyNames: {
+      USD: "Щатски долар", EUR: "Евро", GBP: "Британска лира",
+      CHF: "Швейцарски франк", NOK: "Норвежка крона", SEK: "Шведска крона",
+      DKK: "Датска крона", PLN: "Полска злота"
+    },
     campaignStart: "Начало на кампанията",
     campaignEnd: "Край на кампанията",
     totalRevenue: "Целеви оборот",
@@ -129,7 +149,12 @@ const translations = {
 const currencySymbols = {
   USD: "$",
   EUR: "€",
-  GBP: "£"
+  GBP: "£",
+  CHF: "CHF",
+  NOK: "kr",
+  SEK: "kr",
+  DKK: "kr",
+  PLN: "zł"
 };
 
 const languageByCountry = {
