@@ -22,6 +22,14 @@ const translations = {
     customers: "Customers",
     leadResponseRate: "Lead Response Rate",
     prospectResponseRate: "Prospect Response Rate",
+    exchangeRatesTitle: "Exchange rates to EUR",
+    exchangeRatesDescription: "Value of 1 unit in euros",
+    exchangeRatesLoading: "Loading latest rates…",
+    exchangeRatesError: "Couldn’t load rates. Check your connection and try again.",
+    exchangeRatesRetry: "Retry",
+    exchangeRatesUpdated: "Updated {date}",
+    exchangeRatesSource: "Source: Frankfurter (ECB)",
+    exchangeRatesListLabel: "Currency values in euros",
     invalidInputs: "Enter a valid date range, order value, and response rates above zero.",
     people: "people",
     month: "Month",
@@ -51,6 +59,14 @@ const translations = {
     customers: "Kunden",
     leadResponseRate: "Rücklaufquote der Interessenten",
     prospectResponseRate: "Rücklaufquote der Kontakte",
+    exchangeRatesTitle: "Wechselkurse zum Euro",
+    exchangeRatesDescription: "Wert einer Einheit in Euro",
+    exchangeRatesLoading: "Aktuelle Wechselkurse werden geladen…",
+    exchangeRatesError: "Wechselkurse konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    exchangeRatesRetry: "Erneut versuchen",
+    exchangeRatesUpdated: "Aktualisiert: {date}",
+    exchangeRatesSource: "Quelle: Frankfurter (EZB)",
+    exchangeRatesListLabel: "Währungswerte in Euro",
     invalidInputs: "Geben Sie einen gültigen Zeitraum, einen Bestellwert und Rücklaufquoten über null ein.",
     people: "Personen",
     month: "Monat",
@@ -80,6 +96,14 @@ const translations = {
     customers: "Clients",
     leadResponseRate: "Taux de réponse des leads",
     prospectResponseRate: "Taux de réponse des prospects",
+    exchangeRatesTitle: "Taux de change en euros",
+    exchangeRatesDescription: "Valeur d’une unité en euros",
+    exchangeRatesLoading: "Chargement des derniers taux…",
+    exchangeRatesError: "Impossible de charger les taux. Vérifiez votre connexion et réessayez.",
+    exchangeRatesRetry: "Réessayer",
+    exchangeRatesUpdated: "Mis à jour : {date}",
+    exchangeRatesSource: "Source : Frankfurter (BCE)",
+    exchangeRatesListLabel: "Valeur des devises en euros",
     invalidInputs: "Saisissez une période valide, une valeur de commande et des taux de réponse supérieurs à zéro.",
     people: "personnes",
     month: "Mois",
@@ -109,6 +133,14 @@ const translations = {
     customers: "Clientes",
     leadResponseRate: "Tasa de respuesta de clientes potenciales",
     prospectResponseRate: "Tasa de respuesta de contactos",
+    exchangeRatesTitle: "Tipos de cambio a euros",
+    exchangeRatesDescription: "Valor de 1 unidad en euros",
+    exchangeRatesLoading: "Cargando los últimos tipos de cambio…",
+    exchangeRatesError: "No se pudieron cargar los tipos de cambio. Comprueba tu conexión e inténtalo de nuevo.",
+    exchangeRatesRetry: "Reintentar",
+    exchangeRatesUpdated: "Actualizado: {date}",
+    exchangeRatesSource: "Fuente: Frankfurter (BCE)",
+    exchangeRatesListLabel: "Valor de las monedas en euros",
     invalidInputs: "Introduce un período válido, un valor de pedido y tasas de respuesta superiores a cero.",
     people: "personas",
     month: "Mes",
@@ -138,6 +170,14 @@ const translations = {
     customers: "Клиенти",
     leadResponseRate: "Процент на отговор от потенциални клиенти",
     prospectResponseRate: "Процент на отговор от контакти",
+    exchangeRatesTitle: "Валутни курсове към евро",
+    exchangeRatesDescription: "Стойност на 1 единица в евро",
+    exchangeRatesLoading: "Зареждане на актуалните курсове…",
+    exchangeRatesError: "Курсовете не се заредиха. Проверете връзката и опитайте отново.",
+    exchangeRatesRetry: "Опитай пак",
+    exchangeRatesUpdated: "Обновено: {date}",
+    exchangeRatesSource: "Източник: Frankfurter (ЕЦБ)",
+    exchangeRatesListLabel: "Стойност на валутите в евро",
     invalidInputs: "Въведете валиден период, стойност на поръчката и проценти на отговор над нулата.",
     people: "души",
     month: "Месец",
@@ -240,8 +280,18 @@ const orderValueInput = document.querySelector("#order-value");
 const leadRateInput = document.querySelector("#lead-rate");
 const prospectRateInput = document.querySelector("#prospect-rate");
 const formError = document.querySelector("#form-error");
+const exchangeRateStatus = document.querySelector("#exchange-rate-status");
+const exchangeRateList = document.querySelector("#exchange-rate-list");
+const exchangeRateUpdated = document.querySelector("#exchange-rate-updated");
+const exchangeRateRetry = document.querySelector("#exchange-rate-retry");
 const chart = document.querySelector("#campaign-chart");
 const svgNamespace = "http://www.w3.org/2000/svg";
+const exchangeCurrencyCodes = [...currencyInput.options]
+  .map((option) => option.value)
+  .filter((currency) => currency !== "EUR");
+let exchangeRates = null;
+let exchangeRatesDate = null;
+let exchangeRatesState = "loading";
 
 function translatePage() {
   const language = translations[languageInput.value];
@@ -262,10 +312,131 @@ function translatePage() {
   document.querySelector(".chart-card").setAttribute("aria-label", language.chartTitle);
   document.querySelector(".summary-cards").setAttribute("aria-label", language.campaignTotals);
   document.querySelector(".rates-card").setAttribute("aria-label", language.responseRates);
+  exchangeRateList.setAttribute("aria-label", language.exchangeRatesListLabel);
   document.querySelector("#chart-description").textContent = language.chartDescription;
   document.querySelector("#chart-caption").textContent = language.chartDescription;
   formError.textContent = language.invalidInputs;
+  updateExchangeRates();
   updateCalculator();
+}
+
+function updateExchangeRates() {
+  const language = translations[languageInput.value];
+  const hasRates = exchangeRates !== null;
+
+  exchangeRateStatus.textContent = exchangeRatesState === "loading"
+    ? language.exchangeRatesLoading
+    : exchangeRatesState === "error"
+      ? language.exchangeRatesError
+      : "";
+  exchangeRateStatus.classList.toggle("is-error", exchangeRatesState === "error");
+  exchangeRateList.hidden = !hasRates;
+  exchangeRateRetry.disabled = exchangeRatesState === "loading";
+
+  if (!hasRates) {
+    exchangeRateUpdated.hidden = true;
+    return;
+  }
+
+  const euroFormatter = new Intl.NumberFormat(language.locale, {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 5
+  });
+  exchangeRateList.replaceChildren();
+
+  for (const option of currencyInput.options) {
+    const currency = option.value;
+    const euroValue = currency === "EUR" ? 1 : 1 / exchangeRates[currency];
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    const code = document.createElement("strong");
+    const name = document.createElement("span");
+    const value = document.createElement("span");
+
+    label.className = "exchange-rate-label";
+    code.textContent = currency;
+    name.textContent = language.currencyNames[currency];
+    value.className = "exchange-rate-value";
+    value.textContent = euroFormatter.format(euroValue);
+    label.append(code, name);
+    item.append(label, value);
+    exchangeRateList.append(item);
+  }
+
+  const formattedDate = new Intl.DateTimeFormat(language.locale, {
+    dateStyle: "medium",
+    timeZone: "UTC"
+  }).format(new Date(`${exchangeRatesDate}T00:00:00Z`));
+  exchangeRateUpdated.textContent = language.exchangeRatesUpdated.replace("{date}", formattedDate);
+  exchangeRateUpdated.hidden = false;
+}
+
+async function loadExchangeRates() {
+  exchangeRatesState = "loading";
+  updateExchangeRates();
+
+  const rateSymbols = exchangeCurrencyCodes.join(",");
+  const ratesUrls = [
+    new URL("https://api.frankfurter.app/latest"),
+    new URL("https://api.frankfurter.dev/v1/latest")
+  ];
+  ratesUrls[0].search = new URLSearchParams({
+    from: "EUR",
+    to: rateSymbols
+  });
+  ratesUrls[1].search = new URLSearchParams({
+    base: "EUR",
+    symbols: rateSymbols
+  });
+
+  let latestRates = null;
+  let latestRatesDate = null;
+  let lastError;
+  for (const ratesUrl of ratesUrls) {
+    try {
+      const response = await fetch(ratesUrl);
+      if (!response.ok) {
+        throw new Error(`Exchange rate request failed with status ${response.status}.`);
+      }
+
+      const data = await response.json();
+      if (typeof data.date !== "string"
+        || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)
+        || Number.isNaN(Date.parse(`${data.date}T00:00:00Z`))
+        || !data.rates
+        || typeof data.rates !== "object") {
+        throw new Error("Exchange rate response has an invalid format.");
+      }
+
+      const rates = {};
+      for (const currency of exchangeCurrencyCodes) {
+        const rate = data.rates[currency];
+        if (!Number.isFinite(rate) || rate <= 0) {
+          throw new Error(`Exchange rate response is missing a valid ${currency} rate.`);
+        }
+        rates[currency] = rate;
+      }
+
+      latestRates = rates;
+      latestRatesDate = data.date;
+      break;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  if (latestRates) {
+    exchangeRates = latestRates;
+    exchangeRatesDate = latestRatesDate;
+    exchangeRatesState = "ready";
+  } else {
+    console.error("Unable to load currency exchange rates.", lastError);
+    exchangeRatesState = "error";
+  }
+
+  updateExchangeRates();
 }
 
 function formatNumber(value, language) {
@@ -451,6 +622,8 @@ languageInput.addEventListener("change", () => {
 currencyInput.addEventListener("change", updateCalculator);
 leadRateInput.addEventListener("input", updateCalculator);
 prospectRateInput.addEventListener("input", updateCalculator);
+exchangeRateRetry.addEventListener("click", loadExchangeRates);
 languageInput.value = getDefaultLanguage();
 translatePage();
+loadExchangeRates();
 new ResizeObserver(updateCalculator).observe(chart);
