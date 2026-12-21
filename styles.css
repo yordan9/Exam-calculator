@@ -19,10 +19,6 @@
   box-sizing: border-box;
 }
 
-html {
-  overflow-y: scroll;
-}
-
 body {
   min-width: 320px;
   min-height: 100vh;
@@ -176,162 +172,11 @@ select {
   grid-row: 7;
 }
 
-.exchange-rates-card {
-  align-self: start;
-  margin-top: 12px;
-  overflow: hidden;
-}
-
-.exchange-rates-card > summary {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  color: #dce2ec;
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-  list-style: none;
-}
-
-.exchange-rates-card > summary::-webkit-details-marker {
-  display: none;
-}
-
-.exchange-rates-card > summary:focus-visible,
-.exchange-rate-retry:focus-visible {
-  outline: 2px solid #aeb9c9;
-  outline-offset: -3px;
-}
-
-.exchange-rates-chevron {
-  width: 12px;
-  height: 8px;
-  flex: none;
-  color: #aab6c5;
-  transition: transform 160ms ease;
-}
-
-.exchange-rates-card[open] .exchange-rates-chevron {
-  transform: rotate(180deg);
-}
-
-.exchange-rates-content {
-  padding: 0 13px 12px;
-}
-
-.exchange-rates-description,
-.exchange-rate-status,
-.exchange-rate-updated {
-  margin: 0;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-.exchange-rate-status {
-  min-height: 15px;
-  margin-top: 5px;
-}
-
-.exchange-rate-status.is-error {
-  color: #ffb4a9;
-}
-
-.exchange-rate-list {
-  display: grid;
-  gap: 8px;
-  margin: 8px 0;
-  padding: 0;
-  list-style: none;
-}
-
-.exchange-rate-list[hidden] {
-  display: none;
-}
-
-.exchange-rate-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  color: #dce2ec;
-  font-size: 11px;
-}
-
-.exchange-rate-label {
-  display: grid;
-  min-width: 0;
-  gap: 1px;
-}
-
-.exchange-rate-label strong {
-  font-size: 11px;
-}
-
-.exchange-rate-label > span {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 9px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.exchange-rate-value {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.exchange-rate-updated {
-  margin-top: 9px;
-}
-
-.exchange-rates-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.exchange-rates-footer a {
-  color: #aeb9c9;
-  font-size: 9px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.exchange-rate-retry {
-  min-height: 36px;
-  padding: 6px 9px;
-  border: 1px solid #3b4859;
-  border-radius: 6px;
-  background: #293648;
-  color: #dce2ec;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.exchange-rate-retry:disabled {
-  cursor: wait;
-}
-
 .workspace {
   display: grid;
   grid-template-rows: minmax(328px, 1fr) 157px;
   gap: 16px;
   min-width: 0;
-}
-
-@media (min-width: 801px) {
-  .workspace {
-    height: calc(100vh - 41px);
-    min-height: 501px;
-  }
 }
 
 .chart-card {
