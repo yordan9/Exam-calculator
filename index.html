@@ -72,6 +72,25 @@
           </div>
           <p class="form-error" id="form-error" role="status" aria-live="polite"></p>
         </form>
+
+        <details class="exchange-rates-card panel" open>
+          <summary>
+            <span data-i18n="exchangeRatesTitle">Exchange rates to EUR</span>
+            <svg class="exchange-rates-chevron" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="m2 2 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+          <div class="exchange-rates-content">
+            <p class="exchange-rates-description" data-i18n="exchangeRatesDescription">Value of 1 unit in euros</p>
+            <p class="exchange-rate-status" id="exchange-rate-status" role="status" aria-live="polite"></p>
+            <ul class="exchange-rate-list" id="exchange-rate-list" aria-label="Currency values in euros"></ul>
+            <p class="exchange-rate-updated" id="exchange-rate-updated" hidden></p>
+            <div class="exchange-rates-footer">
+              <a href="https://www.frankfurter.app/" data-i18n="exchangeRatesSource">Source: Frankfurter (ECB)</a>
+              <button class="exchange-rate-retry" id="exchange-rate-retry" type="button" data-i18n="exchangeRatesRetry">Retry</button>
+            </div>
+          </div>
+        </details>
       </aside>
 
       <div class="workspace">
