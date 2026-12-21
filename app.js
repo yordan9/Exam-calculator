@@ -132,6 +132,79 @@ const currencySymbols = {
   GBP: "£"
 };
 
+const languageByCountry = {
+  AT: "de",
+  BE: "fr",
+  BG: "bg",
+  CH: "de",
+  DE: "de",
+  ES: "es",
+  FR: "fr",
+  LI: "de",
+  LU: "fr",
+  MC: "fr",
+  MX: "es",
+  AR: "es",
+  BO: "es",
+  CL: "es",
+  CO: "es",
+  CR: "es",
+  CU: "es",
+  DO: "es",
+  EC: "es",
+  GT: "es",
+  HN: "es",
+  NI: "es",
+  PA: "es",
+  PE: "es",
+  PY: "es",
+  SV: "es",
+  UY: "es",
+  VE: "es"
+};
+
+const languageByPrimaryLocale = {
+  bg: "bg",
+  de: "de",
+  en: "en",
+  es: "es",
+  fr: "fr"
+};
+
+function getDefaultLanguage() {
+  try {
+    const savedLanguage = localStorage.getItem("leadpredictor-language");
+    if (savedLanguage && translations[savedLanguage]) {
+      return savedLanguage;
+    }
+  } catch {
+    // The app can still work when storage is unavailable.
+  }
+
+  const browserLocales = Array.isArray(navigator.languages) && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language];
+
+  for (const locale of browserLocales) {
+    if (!locale) continue;
+
+    const localeParts = locale.replace(/_/g, "-").split("-");
+    const countryCode = localeParts.length > 1
+      ? localeParts.at(-1).toUpperCase()
+      : "";
+    if (languageByCountry[countryCode]) {
+      return languageByCountry[countryCode];
+    }
+
+    const primaryLanguage = localeParts[0].toLowerCase();
+    if (languageByPrimaryLocale[primaryLanguage]) {
+      return languageByPrimaryLocale[primaryLanguage];
+    }
+  }
+
+  return "en";
+}
+
 const form = document.querySelector("#settings-form");
 const languageInput = document.querySelector("#language");
 const currencyInput = document.querySelector("#currency");
@@ -343,8 +416,16 @@ function updateCalculator() {
 form.addEventListener("input", updateCalculator);
 form.addEventListener("change", updateCalculator);
 languageInput.addEventListener("change", translatePage);
+languageInput.addEventListener("change", () => {
+  try {
+    localStorage.setItem("leadpredictor-language", languageInput.value);
+  } catch {
+    // Manual language selection remains active for the current page.
+  }
+});
 currencyInput.addEventListener("change", updateCalculator);
 leadRateInput.addEventListener("input", updateCalculator);
 prospectRateInput.addEventListener("input", updateCalculator);
+languageInput.value = getDefaultLanguage();
 translatePage();
 new ResizeObserver(updateCalculator).observe(chart);
