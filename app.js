@@ -1,7 +1,14 @@
 const translations = {
   en: {
+    locale: "en-GB",
+    pageTitle: "LeadPredictor — Campaign calculator",
+    appLabel: "LeadPredictor campaign calculator",
+    homeLabel: "LeadPredictor home",
+    campaignTotals: "Campaign totals",
+    responseRates: "Response rates",
     language: "Language",
     currency: "Currency",
+    currencyNames: { USD: "US Dollar", EUR: "Euro", GBP: "British Pound" },
     campaignStart: "Campaign Start",
     campaignEnd: "Campaign End",
     totalRevenue: "Total Revenue",
@@ -14,11 +21,94 @@ const translations = {
     invalidInputs: "Enter a valid date range, order value, and response rates above zero.",
     people: "people",
     month: "Month",
+    chartTitle: "Campaign funnel by month",
     chartDescription: "Monthly projections for campaign prospects, leads, and customers."
   },
+  de: {
+    locale: "de-DE",
+    pageTitle: "LeadPredictor — Kampagnenrechner",
+    appLabel: "LeadPredictor Kampagnenrechner",
+    homeLabel: "LeadPredictor Startseite",
+    campaignTotals: "Kampagnenergebnisse",
+    responseRates: "Rücklaufquoten",
+    language: "Sprache",
+    currency: "Währung",
+    currencyNames: { USD: "US-Dollar", EUR: "Euro", GBP: "Britisches Pfund" },
+    campaignStart: "Kampagnenstart",
+    campaignEnd: "Kampagnenende",
+    totalRevenue: "Gesamtumsatz",
+    avgOrderValue: "Durchschnittlicher Bestellwert",
+    prospects: "Kontakte",
+    leads: "Interessenten",
+    customers: "Kunden",
+    leadResponseRate: "Rücklaufquote der Interessenten",
+    prospectResponseRate: "Rücklaufquote der Kontakte",
+    invalidInputs: "Geben Sie einen gültigen Zeitraum, einen Bestellwert und Rücklaufquoten über null ein.",
+    people: "Personen",
+    month: "Monat",
+    chartTitle: "Kampagnentrichter nach Monat",
+    chartDescription: "Monatliche Prognose für Kontakte, Interessenten und Kunden."
+  },
+  fr: {
+    locale: "fr-FR",
+    pageTitle: "LeadPredictor — Calculateur de campagne",
+    appLabel: "Calculateur de campagne LeadPredictor",
+    homeLabel: "Accueil LeadPredictor",
+    campaignTotals: "Totaux de la campagne",
+    responseRates: "Taux de réponse",
+    language: "Langue",
+    currency: "Devise",
+    currencyNames: { USD: "Dollar américain", EUR: "Euro", GBP: "Livre sterling" },
+    campaignStart: "Début de campagne",
+    campaignEnd: "Fin de campagne",
+    totalRevenue: "Chiffre d’affaires total",
+    avgOrderValue: "Valeur moyenne d’une commande",
+    prospects: "Prospects",
+    leads: "Leads",
+    customers: "Clients",
+    leadResponseRate: "Taux de réponse des leads",
+    prospectResponseRate: "Taux de réponse des prospects",
+    invalidInputs: "Saisissez une période valide, une valeur de commande et des taux de réponse supérieurs à zéro.",
+    people: "personnes",
+    month: "Mois",
+    chartTitle: "Entonnoir de campagne par mois",
+    chartDescription: "Prévisions mensuelles des prospects, des leads et des clients."
+  },
+  es: {
+    locale: "es-ES",
+    pageTitle: "LeadPredictor — Calculadora de campaña",
+    appLabel: "Calculadora de campañas LeadPredictor",
+    homeLabel: "Inicio de LeadPredictor",
+    campaignTotals: "Totales de la campaña",
+    responseRates: "Tasas de respuesta",
+    language: "Idioma",
+    currency: "Moneda",
+    currencyNames: { USD: "Dólar estadounidense", EUR: "Euro", GBP: "Libra esterlina" },
+    campaignStart: "Inicio de campaña",
+    campaignEnd: "Fin de campaña",
+    totalRevenue: "Ingresos totales",
+    avgOrderValue: "Valor medio del pedido",
+    prospects: "Contactos",
+    leads: "Clientes potenciales",
+    customers: "Clientes",
+    leadResponseRate: "Tasa de respuesta de clientes potenciales",
+    prospectResponseRate: "Tasa de respuesta de contactos",
+    invalidInputs: "Introduce un período válido, un valor de pedido y tasas de respuesta superiores a cero.",
+    people: "personas",
+    month: "Mes",
+    chartTitle: "Embudo de campaña por mes",
+    chartDescription: "Previsiones mensuales de contactos, clientes potenciales y clientes."
+  },
   bg: {
+    locale: "bg-BG",
+    pageTitle: "LeadPredictor — Калкулатор за кампания",
+    appLabel: "LeadPredictor калкулатор за кампания",
+    homeLabel: "Начало — LeadPredictor",
+    campaignTotals: "Общо за кампанията",
+    responseRates: "Проценти на отговор",
     language: "Език",
     currency: "Валута",
+    currencyNames: { USD: "Щатски долар", EUR: "Евро", GBP: "Британска лира" },
     campaignStart: "Начало на кампанията",
     campaignEnd: "Край на кампанията",
     totalRevenue: "Целеви оборот",
@@ -31,6 +121,7 @@ const translations = {
     invalidInputs: "Въведете валиден период, стойност на поръчката и проценти на отговор над нулата.",
     people: "души",
     month: "Месец",
+    chartTitle: "Фуния на кампанията по месеци",
     chartDescription: "Месечна прогноза за контакти, потенциални клиенти и клиенти."
   }
 };
@@ -56,13 +147,31 @@ const svgNamespace = "http://www.w3.org/2000/svg";
 
 function translatePage() {
   const language = translations[languageInput.value];
-  document.documentElement.lang = languageInput.value;
+  document.documentElement.lang = language.locale;
+  document.title = language.pageTitle;
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     element.textContent = language[element.dataset.i18n];
   });
+
+  for (const option of currencyInput.options) {
+    option.textContent = `${currencySymbols[option.value]} ${language.currencyNames[option.value]}`;
+  }
+
+  startInput.lang = language.locale;
+  endInput.lang = language.locale;
+  document.querySelector("main").setAttribute("aria-label", language.appLabel);
+  document.querySelector(".brand").setAttribute("aria-label", language.homeLabel);
+  document.querySelector(".chart-card").setAttribute("aria-label", language.chartTitle);
+  document.querySelector(".summary-cards").setAttribute("aria-label", language.campaignTotals);
+  document.querySelector(".rates-card").setAttribute("aria-label", language.responseRates);
   document.querySelector("#chart-description").textContent = language.chartDescription;
+  document.querySelector("#chart-caption").textContent = language.chartDescription;
   formError.textContent = language.invalidInputs;
   updateCalculator();
+}
+
+function formatNumber(value, language) {
+  return new Intl.NumberFormat(language.locale).format(value);
 }
 
 function monthCount(start, end) {
@@ -89,7 +198,7 @@ function renderChart(prospects, leads, customers, months, language) {
   chart.replaceChildren();
 
   const title = addSvgElement("title", { id: "chart-title" });
-  title.textContent = language.month === "Month" ? "Campaign funnel by month" : "Фуния на кампанията по месеци";
+  title.textContent = language.chartTitle;
   const description = addSvgElement("desc", { id: "chart-description" });
   description.textContent = language.chartDescription;
 
@@ -118,7 +227,7 @@ function renderChart(prospects, leads, customers, months, language) {
       "text-anchor": "middle",
       class: "chart-axis-label"
     });
-    label.textContent = `${value} ${language.people}`;
+    label.textContent = `${formatNumber(value, language)} ${language.people}`;
   }
 
   for (let row = 0; row < rows; row += 1) {
@@ -131,10 +240,10 @@ function renderChart(prospects, leads, customers, months, language) {
       class: "chart-bar",
       tabindex: "0",
       role: "img",
-      "aria-label": `${language.month} #${row + 1}: ${rowProspects} ${language.prospects.toLowerCase()}, ${rowLeads} ${language.leads.toLowerCase()}, ${rowCustomers} ${language.customers.toLowerCase()}`
+      "aria-label": `${language.month} #${row + 1}: ${formatNumber(rowProspects, language)} ${language.prospects.toLowerCase()}, ${formatNumber(rowLeads, language)} ${language.leads.toLowerCase()}, ${formatNumber(rowCustomers, language)} ${language.customers.toLowerCase()}`
     });
     const barTitle = addSvgElement("title", {}, group);
-    barTitle.textContent = `${language.month} #${row + 1} · ${language.prospects}: ${rowProspects} · ${language.leads}: ${rowLeads} · ${language.customers}: ${rowCustomers}`;
+    barTitle.textContent = `${language.month} #${row + 1} · ${language.prospects}: ${formatNumber(rowProspects, language)} · ${language.leads}: ${formatNumber(rowLeads, language)} · ${language.customers}: ${formatNumber(rowCustomers, language)}`;
 
     addSvgElement("rect", {
       x: left,
@@ -210,8 +319,8 @@ function updateCalculator() {
   const totals = { prospects, leads, customers };
 
   Object.entries(totals).forEach(([name, value]) => {
-    document.querySelector(`#${name}-value`).textContent = value.toLocaleString();
-    document.querySelector(`#${name}-percent`).textContent = `${Number(rates[name].toFixed(2))}%`;
+    document.querySelector(`#${name}-value`).textContent = formatNumber(value, language);
+    document.querySelector(`#${name}-percent`).textContent = `${new Intl.NumberFormat(language.locale, { maximumFractionDigits: 2 }).format(rates[name])}%`;
     document.querySelector(`#${name}-progress`).style.width = `${Math.min(100, rates[name])}%`;
   });
 
@@ -220,7 +329,7 @@ function updateCalculator() {
     [prospectRateInput, "#prospect-rate-value"]
   ].forEach(([input, outputSelector]) => {
     const rate = Number(input.value);
-    const formattedRate = `${rate.toFixed(2)}%`;
+    const formattedRate = `${new Intl.NumberFormat(language.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(rate)}%`;
     document.querySelector(outputSelector).textContent = formattedRate;
     input.setAttribute("aria-valuetext", formattedRate);
     const min = Number(input.min);
